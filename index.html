@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kungfu Cat vs Alien</title>
+
+<!-- Monetag -->
+<script src='//libtl.com/sdk.js' data-zone='10564685' data-sdk='show_10564685'></script>
+
+<style>
+body {
+  margin: 0;
+  background: radial-gradient(circle, #111, #000);
+  color: #fff;
+  font-family: Arial;
+  text-align: center;
+}
+.game {
+  max-width: 420px;
+  margin: auto;
+  padding: 20px;
+}
+.card {
+  background: #121212;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 0 15px rgba(255,215,0,.2);
+}
+h1 { color: gold; }
+.hp { margin: 6px 0; }
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+}
+.attack { background: gold; }
+.skill { background: #00eaff; }
+.ad { background: #ff4d4d; }
+.log { min-height: 40px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="card">
+    <h1>🐱 Kungfu Cat</h1>
+    <div>Level: <span id="level"></span>/50</div>
+    <div class="hp">❤️ Nyawa: <span id="life"></span></div>
+    <div class="hp">🐱 HP: <span id="php"></span></div>
+    <div class="hp">👾 Musuh HP: <span id="ehp"></span></div>
+
+    <button class="attack" onclick="attack()">👊 Attack</button>
+    <button class="skill" onclick="skill()">🔥 Kungfu Skill</button>
+    <button class="ad" onclick="resetLife()">🎥 Reset Nyawa (Iklan)</button>
+
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<script>
+let level = parseInt(localStorage.getItem("level")) || 1;
+let life = 3;
+let playerHP = 100;
+let enemyHP = 0;
+
+function enemyStat() {
+  enemyHP = 40 + level * 18;
+}
+
+function update() {
+  document.getElementById("level").innerText = level;
+  document.getElementById("life").innerText = life;
+  document.getElementById("php").innerText = playerHP;
+  document.getElementById("ehp").innerText = enemyHP;
+}
+
+function log(t){ document.getElementById("log").innerText = t; }
+
+function enemyAttack() {
+  let dmg = Math.floor(5 + level * 1.5);
+  playerHP -= dmg;
+  log("👾 Musuh menyerang -" + dmg);
+  if (playerHP <= 0) {
+    life--;
+    playerHP = 100;
+    log("💀 Kalah satu nyawa!");
+    if (life <= 0) {
+      log("❌ Game Over!");
+    }
+  }
+}
+
+function attack() {
+  if (life <= 0) return;
+  let dmg = Math.floor(10 + Math.random() * 10);
+  enemyHP -= dmg;
+  log("👊 Hit musuh -" + dmg);
+  if (enemyHP <= 0) win();
+  else enemyAttack();
+  update();
+}
+
+function skill() {
+  if (life <= 0) return;
+  let dmg = Math.floor(25 + Math.random() * 20);
+  enemyHP -= dmg;
+  log("🔥 Kungfu Skill -" + dmg);
+  if (enemyHP <= 0) win();
+  else enemyAttack();
+  update();
+}
+
+function win() {
+  log("🎉 Musuh kalah!");
+  level++;
+  if (level > 50) {
+    log("🏆 Tamat! Kamu Master Kungfu!");
+    level = 50;
+  }
+  localStorage.setItem("level", level);
+  life = 3;
+  playerHP = 100;
+  enemyStat();
+}
+
+function resetLife() {
+  show_10564685().then(() => {
+    life = 3;
+    playerHP = 100;
+    log("🎁 Nyawa direset!");
+    update();
+  });
+}
+
+enemyStat();
+update();
+</script>
+
+</body>
+</html>
